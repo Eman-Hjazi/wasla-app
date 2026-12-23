@@ -183,10 +183,6 @@ project/
 └── ...
 ```
 
-## 📸 Demo
-
-[Watch the demo video](https://drive.google.com/file/d/1tZnFJcazXO_As75dhbD0SrQeaaGTAaO4/view?usp=sharing)
-
 ## 📌 How to Run Locally
 
 You need PHP 8.2+, Composer, Node.js and MySQL.
