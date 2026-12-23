@@ -1,4 +1,6 @@
-# Freelancing Platform for Palestinian Freelancers - Wasla 
+# Wasla: a freelancing platform for Palestinian freelancers
+
+> Team capstone project. This is [Eman Hjazi](https://github.com/Eman-Hjazi)'s fork of [saadyasser/wasla-app](https://github.com/saadyasser/wasla-app), the team's repository. See [what I built](#my-contribution).
 
 <img width="6001" height="4501" alt="Galaxy Tab S8 Ultra" src="https://github.com/user-attachments/assets/095d4429-8cb8-4e0a-948f-7346202c861f" />
 
@@ -19,14 +21,28 @@ Our platform provides a trustworthy environment where freelancers can showcase t
 
 ---
 
+## My contribution
+
+I'm Eman, and I wrote most of the Laravel backend in [`backend/`](backend).
+
+- **Database:** the schema for users, profiles, projects, proposals, reviews and skills ([migrations](backend/database/migrations)).
+- **REST API:** projects with search, budget, experience level and skill filters, plus proposals, reviews, and freelancer and client profiles ([routes](backend/routes/api.php)).
+- **Access rules:** separate freelancer and client routes, and [policies](backend/app/Policies) for each action. For example, a freelancer can apply once per project, and only while it is open.
+- **Structure:** business logic lives in [service classes](backend/app/Services), and a factory creates the right profile for each user role.
+- **Tests:** [feature tests](backend/tests/Feature/ApplyToProjectTest.php) cover applying to a project, including duplicate, closed and missing projects.
+
+You can check this in the [commit history](https://github.com/Eman-Hjazi/wasla-app/commits/main/backend?author=Eman-Hjazi).
+
+---
+
 ## 👥 Team Members & Roles
 | Name | Role |
 |------|------|
 | [Eman Hjazi](https://github.com/Eman-Hjazi) | Backend Developer |
-| [Mustafa](https://github.com/MustafaGitHub) | Backend Developer |
+| [Mustafa](https://github.com/mustafamsm) | Backend Developer |
 | [Raghad Abu Zainih](https://github.com/raghadabuzainih) | Frontend Developer |
-| [Saad](https://github.com/SaadGitHub) | Frontend Developer |
-| [Doaa](https://github.com/DoaaGitHub) | UX/UI Designer |
+| [Saad](https://github.com/saadyasser) | Frontend Developer |
+| [Doaa](https://github.com/DoaaOsamaK) | UX/UI Designer |
 
 ---
 
@@ -44,9 +60,9 @@ Our platform provides a trustworthy environment where freelancers can showcase t
 ## 🚀 Features (MVP)
 - **User Management:** Secure registration, login, and profile management for freelancers and clients.  
 - **Project Management:** Clients can post projects; freelancers can browse and submit proposals.  
-- **Applications/Proposals:** Freelancers apply; clients accept/reject.  
+- **Applications/Proposals:** Freelancers apply; clients accept a proposal.  
 - **Ratings & Reviews:** Clients can rate freelancers after project completion.  
-- **Search & Filtering:** Projects filtered by skills or categories.
+- **Search & Filtering:** Projects filtered by keyword, budget, experience level and skills.
 
 
 <img width="4500" height="3000" alt="HandsHoldingTabletProMockup" src="https://github.com/user-attachments/assets/28f76c98-7165-4ce6-bf3c-572d5ec0bb61" />
@@ -61,17 +77,28 @@ Our platform provides a trustworthy environment where freelancers can showcase t
 
 ---
 
-## 🎨 UX/UI Designs
+## 📝 Database design
 
+```mermaid
+erDiagram
+    USER ||--o| FREELANCER_PROFILE : has
+    USER ||--o| CLIENT_PROFILE : has
+    CLIENT_PROFILE ||--o{ PROJECT : posts
+    FREELANCER_PROFILE |o--o{ PROJECT : "is hired for"
+    PROJECT ||--o{ PROPOSAL : receives
+    FREELANCER_PROFILE ||--o{ PROPOSAL : submits
+    PROJECT ||--o| REVIEW : gets
+    CLIENT_PROFILE ||--o{ REVIEW : writes
+    FREELANCER_PROFILE ||--o{ REVIEW : receives
+    PROJECT }o--o{ SKILL : requires
+    FREELANCER_PROFILE }o--o{ SKILL : has
+    FREELANCER_PROFILE ||--o{ EDUCATION : lists
+    FREELANCER_PROFILE ||--o{ CERTIFICATION : lists
+    FREELANCER_PROFILE ||--o{ PORTFOLIO : lists
+    FREELANCER_PROFILE ||--o{ SOCIAL_LINK : lists
+```
 
----
-
-
-## 📝 Class Diagram / ERD
-> Add your **class diagram** or **entity relationship diagram** here.
-
-- [ERD Diagram](backend/docs/erd/index.html)
-- ![Class Diagram]()
+The [full diagram with every column](backend/graph.png) is in the repository.
 
 ---
 
@@ -86,30 +113,27 @@ Our platform provides a trustworthy environment where freelancers can showcase t
   - **Routes:** Define API endpoints.
 - **Database:** MySQL stores all persistent data.
 
-- ![System Architecture Diagram](/backend/docs/mvc_structure.png)
-
 ---
 
 ## 🔄 User Flow
 > Current implemented flow in the platform
 
-## 1. Authentication & Onboarding
+### 1. Authentication & Onboarding
 - User registers or logs in.  
 - Completes profile setup (personal info, skills, portfolio, etc.).  
 
-## 2. Project Lifecycle
+### 2. Project Lifecycle
 - **Client**: Creates and publishes a project.  
 - **Freelancer**: Browses available projects and submits proposals.  
 - **Client**: Reviews proposals and selects a freelancer.  
 
 ---
 
-📌 *Upcoming flows: Collaboration, Payment, and Feedback will be added in future releases.*
+📌 *Upcoming flows: Collaboration and Payment will be added in future releases.*
 
 
 ## 📡 API Documentation
->  link to API Collection.  
-[Apidog Documents](https://12r27tnz98.apidog.io/).
+Full request and response examples are in the [Apidog documentation](https://12r27tnz98.apidog.io/). All paths below start with `/api/v1`.
 
 | Endpoint                              | Method | Description                                                    |
 | ------------------------------------- | ------ | -------------------------------------------------------------- |
@@ -159,65 +183,99 @@ project/
 └── ...
 ```
 
-## 📸 Screenshots / Demo
+## 📸 Demo
 
-[Demo Project](https://drive.google.com/file/d/1tZnFJcazXO_As75dhbD0SrQeaaGTAaO4/view?usp=sharing)
+[Watch the demo video](https://drive.google.com/file/d/1tZnFJcazXO_As75dhbD0SrQeaaGTAaO4/view?usp=sharing)
 
 ## 📌 How to Run Locally
-Make sure Node.js, npm, and PHP are installed on your system.
 
-1. **Clone the repository**
+You need PHP 8.2+, Composer, Node.js and MySQL.
+
+**1. Clone the repository**
 
 ```bash
-git clone https://github.com/username/projectname.git
-cd projectname
+git clone https://github.com/Eman-Hjazi/wasla-app.git
+cd wasla-app
 ```
 
-2- **Install dependencies**
+**2. Start the backend**
+
+Create an empty MySQL database named `wasla_app`, then create `backend/.env` with your own database user and password:
+
+```env
+APP_NAME=Wasla
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:6565
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=wasla_app
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+```bash
+cd backend
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve --port=6565
+```
+
+The frontend expects the API on port 6565. The seeders add sample accounts, such as `client@example.com` and `freelancer1@example.com`, both with the password `12345678`.
+
+**3. Start the frontend**
+
+Create `frontend/.env.local` with any long random string as the secret:
+
+```env
+AUTH_SECRET=replace-with-a-long-random-string
+```
+
+In a second terminal, from the project folder:
 
 ```bash
 cd frontend
 npm install
-```
-
-3- **Run the frontend**
-
-```bash
 npm run dev
 ```
 
-4- **Setup backend (Laravel)**
+Open http://localhost:3000.
+
+**4. Run the backend tests**
+
+The tests use the `wasla_app` database and leave their records in it, so run them on a development copy.
 
 ```bash
-cd ../backend
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan serve
+cd backend
+php artisan test
 ```
 
-5- Open browser at http://localhost:3000 (frontend) and http://127.0.0.1:8000 (backend)
-
 ## Screenshots
-## Landing page
+
+### Landing page
 <img width="1890" height="800" alt="1" src="https://github.com/user-attachments/assets/a1ac73fb-0f98-4d23-882f-32f4339b16dd" />
 
 
 <img width="1899" height="919" alt="2" src="https://github.com/user-attachments/assets/29cf0f2a-8182-45ba-a7bb-2c1cf9ca8572" />
 
 
-## Projects page
+### Projects page
 <img width="1920" height="904" alt="3" src="https://github.com/user-attachments/assets/cd8c45a1-3d21-4c6a-a01e-04d5b0298420" />
 
 
-## Apply for job
+### Apply for job
 <img width="1920" height="921" alt="4" src="https://github.com/user-attachments/assets/319bee9a-6ce9-492c-87d5-9be1e1dc6439" />
 
 
 <img width="1920" height="924" alt="5" src="https://github.com/user-attachments/assets/85cac871-1b48-47f2-b226-fc45c87d7a35" />
 
 
-## Client Profile
+### Client Profile
 <img width="1920" height="923" alt="6" src="https://github.com/user-attachments/assets/818c7fa5-6a2d-45fa-adb6-340e7f61f139" />
 
 
@@ -230,7 +288,7 @@ php artisan serve
 <img width="1920" height="915" alt="9" src="https://github.com/user-attachments/assets/685d808d-0bcb-4689-8e38-c58879b99021" />
 
 
-## Post new job
+### Post new job
 <img width="1920" height="912" alt="10" src="https://github.com/user-attachments/assets/8bb07cca-52a9-4b04-bf10-64ad14043566" />
 
 
@@ -243,7 +301,7 @@ php artisan serve
 <img width="1542" height="835" alt="13 (2)" src="https://github.com/user-attachments/assets/3eebf966-b6ba-45d4-adeb-517ad83950c6" />
 
 
-## Freelancer profile
+### Freelancer profile
 <img width="1920" height="922" alt="14" src="https://github.com/user-attachments/assets/b9e988e4-18da-4ae6-96b5-e061fbd8ab0d" />
 
 
