@@ -27,9 +27,9 @@ I'm Eman, and I wrote most of the Laravel backend in [`backend/`](backend).
 
 - **Database:** the schema for users, profiles, projects, proposals, reviews and skills ([migrations](backend/database/migrations)).
 - **REST API:** projects with search, budget, experience level and skill filters, plus proposals, reviews, and freelancer and client profiles ([routes](backend/routes/api.php)).
-- **Access rules:** separate freelancer and client routes, and [policies](backend/app/Policies) for each action. For example, a freelancer can apply once per project, and only while it is open.
+- **Access rules:** separate freelancer and client routes, and [policies](backend/app/Policies) for projects, proposals and reviews. For example, a freelancer can apply once per project, and only while it is open.
 - **Structure:** business logic lives in [service classes](backend/app/Services), and a factory creates the right profile for each user role.
-- **Tests:** [feature tests](backend/tests/Feature/ApplyToProjectTest.php) cover applying to a project, including duplicate, closed and missing projects.
+- **Tests:** [feature tests](backend/tests/Feature) cover login, data ownership, and a project's path from application to review.
 
 You can check this in the [commit history](https://github.com/Eman-Hjazi/wasla-app/commits/main/backend?author=Eman-Hjazi).
 
@@ -162,6 +162,8 @@ Full request and response examples are in the [Apidog documentation](https://12r
 | `/projects/:project`                  | GET    | Show project details.                                          |
 | `/projects/:project`                  | PUT    | Update project details.                                        |
 | `/projects/:project`                  | DELETE | Delete a project.                                              |
+| `/projects/:project/complete`         | PUT    | Mark an in-progress project as completed.                      |
+| `/proposal/:proposal/accept`          | PUT    | Accept a proposal and reject the others.                       |
 | `/projects/{project}/reviews`         | POST   | Add a review for a project.                                    |
 | `/reviews/{review}` | PUT    | Update a review for a project.                                 |
 | `/client/profile`                     | GET    | Show client profile.                                           |
@@ -244,7 +246,7 @@ Open http://localhost:3000.
 
 **4. Run the backend tests**
 
-The tests use the `wasla_app` database and leave their records in it, so run them on a development copy.
+The tests use a temporary SQLite database in memory, so your MySQL data stays untouched. They need the `pdo_sqlite` PHP extension.
 
 ```bash
 cd backend
