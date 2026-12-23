@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Proposal;
 use App\Http\Traits\ApiResponse;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use App\Services\Freelancer\ProposalService;
 use App\Http\Resources\Freelancer\ProposalResource;
@@ -35,6 +36,8 @@ class ProposalController extends Controller
 
         try {
             $proposal = $this->proposalService->createProposal($request, $freelancer->id, $project->id);
+        } catch (UniqueConstraintViolationException) {
+            return $this->errorResponse('You have already applied to this project.', 409);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage(), 409);
         }

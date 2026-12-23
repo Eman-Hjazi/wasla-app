@@ -22,7 +22,7 @@ class ProjectPolicy
      */
     public function view(User $user, Project $project): bool
     {
-        return $project->status === ProjectStatus::Open->value || $user->id === $project->clientProfile->user_id;
+        return $project->status === ProjectStatus::Open || $user->id === $project->clientProfile->user_id;
     }
 
     /**
@@ -45,6 +45,16 @@ class ProjectPolicy
         $isOpen = $project->status->value === \App\Enums\ProjectStatus::Open->value;
 
         return $isOwner && $isOpen;
+    }
+
+    /**
+     * Determine whether the user can mark the project as completed.
+     */
+    public function complete(User $user, Project $project): bool
+    {
+        // صاحب المشروع فقط، والمشروع لازم يكون قيد التنفيذ
+        return $user->id === $project->clientProfile->user_id
+            && $project->status === ProjectStatus::InProgress;
     }
 
     /**

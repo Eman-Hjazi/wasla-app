@@ -21,7 +21,7 @@ class UpdateProjectRequest extends FormRequest
             'description' => 'sometimes|required|string',
             'budget' => 'sometimes|required|numeric|min:1',
             'deadline' => 'sometimes|required|date|after:today',
-            'experience_level' => ['sometimes|required', Rule::in(array_column(ExperienceLevel::cases(), 'value'))],
+            'experience_level' => ['sometimes', 'required', Rule::in(array_column(ExperienceLevel::cases(), 'value'))],
             'skills' => 'sometimes|required|array',
             'skills.*' => 'exists:skills,id'
         ];

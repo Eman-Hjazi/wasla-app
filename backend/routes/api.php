@@ -17,7 +17,7 @@ use App\Http\Controllers\API\V1\Freelancer\{
 
 
 // Public Routes
-Route::post('/login', [AuthenticationController::class, 'login']);
+Route::post('/login', [AuthenticationController::class, 'login'])->middleware('throttle:login');
 Route::post('/register', [AuthenticationController::class, 'register']);
 Route::get('/skills', [SkillController::class, 'index']);
 Route::get('/projects', [ProjectController::class, 'index']);
@@ -53,6 +53,7 @@ Route::middleware(['auth:sanctum', 'check.client'])->group(function () {
     Route::get('/projects/{project}', [ProjectController::class, 'show']);
     Route::post('/projects', [ProjectController::class, 'store']);
     Route::put('/projects/{project}', [ProjectController::class, 'update']);
+    Route::put('/projects/{project}/complete', [ProjectController::class, 'complete']);
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
 
     Route::post('/projects/{project}/reviews', [ReviewController::class, 'store']);

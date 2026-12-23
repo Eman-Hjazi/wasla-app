@@ -42,7 +42,7 @@ class Project extends Model
         parent::boot();
 
         static::updating(function ($project) {
-            if ($project->isDirty('status') && $project->status === ProjectStatus::Completed->value) {
+            if ($project->isDirty('status') && $project->status === ProjectStatus::Completed) {
                 $project->completed_at = now();
             }
         });
@@ -86,7 +86,7 @@ class Project extends Model
             return null;
         }
 
-        if ($this->status === ProjectStatus::Completed->value) {
+        if ($this->status === ProjectStatus::Completed) {
             $endDate = $this->completed_at ?? $this->deadline;
         } else {
             $endDate = $this->deadline ?? now();

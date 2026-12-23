@@ -24,7 +24,7 @@ class UpdateProposalRequest extends FormRequest
         return [
             'cover_letter' => 'sometimes|required|string',
             'budget'       => 'sometimes|required|numeric|min:1',
-            'timeline'     => 'sometimes|required|string',
+            'estimated_duration' => 'sometimes|required|string',
             'attachment'   => 'sometimes|nullable|file|mimes:pdf,doc,docx|max:10240',
 
         ];

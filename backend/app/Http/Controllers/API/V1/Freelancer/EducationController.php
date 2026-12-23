@@ -61,7 +61,8 @@ class EducationController extends Controller
 
     public function destroy($id): JsonResponse
     {
-        $education = Education::find($id);
+        // البحث ضمن سجلات هذا الفريلانسر فقط
+        $education = auth()->user()->freelancerProfile->educations()->find($id);
         if (!$education) {
             return $this->errorResponse('Education not found', 404);
         }

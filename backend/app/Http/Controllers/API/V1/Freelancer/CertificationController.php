@@ -61,7 +61,8 @@ class CertificationController extends Controller
 
     public function destroy($id): JsonResponse
     {
-        $certification = Certification::find($id);
+        // البحث ضمن سجلات هذا الفريلانسر فقط
+        $certification = auth()->user()->freelancerProfile->certifications()->find($id);
         if (!$certification) {
             return $this->errorResponse('Certification not found', 404);
         }

@@ -57,7 +57,8 @@ class SocialLinkController extends Controller
 
     public function destroy($id): JsonResponse
     {
-        $socialLink = SocialLink::find($id);
+        // البحث ضمن سجلات هذا الفريلانسر فقط
+        $socialLink = auth()->user()->freelancerProfile->socialLinks()->find($id);
         if (!$socialLink) {
             return $this->errorResponse('Social link not found', 404);
         }

@@ -37,6 +37,8 @@ class ClientProfileService
     {
         $clientProfile->loadMissing([
             'user',
+            'projects' => fn($query) => $query->withCount('proposals'),
+            'projects.proposals.freelancerProfile.user',
             'projects.skills',
             'projects.review',
             'projects.clientProfile.user',

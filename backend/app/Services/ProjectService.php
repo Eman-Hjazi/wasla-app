@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ProjectStatus;
 use App\Models\User;
 use App\Models\Project;
 use Illuminate\Support\Facades\DB;
@@ -11,8 +12,9 @@ class ProjectService
 
     public function getAllProjects(array $filters = [])
     {
-        return Project::with(['clientProfile.user', 'skills','proposals'])
-            ->where('status', \App\Enums\ProjectStatus::Open->value)
+        return Project::with(['clientProfile.user', 'skills', 'review'])
+            ->withCount('proposals')
+            ->where('status', ProjectStatus::Open->value)
             ->filter($filters)
             ->latest()
             ->paginate(10);
@@ -26,7 +28,7 @@ class ProjectService
             'freelancerProfile.user',
             'skills',
             'review',
-            'proposals'
+            'proposals.freelancerProfile.user',
         ]);
     }
 
@@ -52,6 +54,14 @@ class ProjectService
             }
             return $this->loadRelations($project);
         });
+    }
+
+
+    public function completeProject(Project $project): Project
+    {
+        $project->update(['status' => ProjectStatus::Completed]);
+
+        return $this->loadRelations($project);
     }
 
 

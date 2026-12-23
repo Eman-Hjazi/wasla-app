@@ -42,6 +42,8 @@ class ProjectController extends Controller
 
     public function show(Project $project)
     {
+        $this->authorize('view', $project);
+
         $project = $this->service->loadRelations($project);
         return $this->successResponse(new ProjectResource($project), 'Project retrieved successfully');
     }
@@ -58,6 +60,15 @@ class ProjectController extends Controller
 
         $project = $this->service->updateProject($project, $request->validated());
         return $this->successResponse(new ProjectResource($project), 'Project updated successfully');
+    }
+
+    public function complete(Project $project)
+    {
+        $this->authorize('complete', $project);
+
+        $project = $this->service->completeProject($project);
+
+        return $this->successResponse(new ProjectResource($project), 'Project completed successfully');
     }
 
     public function destroy(Project $project)

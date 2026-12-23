@@ -4,6 +4,7 @@ namespace App\Http\Requests\API\V1\Auth;
 
 use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RegisterRequest extends FormRequest
 {
@@ -26,7 +27,7 @@ class RegisterRequest extends FormRequest
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:' . implode(',', array_column(UserRole::cases(), 'value')),
+            'role' => ['required', Rule::in([UserRole::Freelancer->value, UserRole::Client->value])],
         ];
     }
 }

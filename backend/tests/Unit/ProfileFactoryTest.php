@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\User;
 use App\Enums\UserRole;
 use App\Services\Profile\ProfileFactory;
@@ -11,6 +12,8 @@ use App\Services\Profile\Creators\FreelancerProfileCreator;
 
 class ProfileFactoryTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_it_creates_client_profile_creator_for_client_role()
     {
         // إنشاء مستخدم بدور Client

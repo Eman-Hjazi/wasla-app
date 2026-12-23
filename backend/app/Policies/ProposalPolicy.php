@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 use App\Models\Proposal;
 use App\Enums\ProjectStatus;
+use App\Enums\ProposalStatus;
 
 class ProposalPolicy
 {
@@ -75,7 +76,9 @@ class ProposalPolicy
      */
     public function delete(User $user, Proposal $proposal): bool
     {
-        return $user->freelancerProfile->id === $proposal->freelancer_profile_id;
+        // لا يمكن حذف العرض بعد قبوله أو رفضه
+        return $user->freelancerProfile->id === $proposal->freelancer_profile_id
+            && $proposal->status === ProposalStatus::Pending;
     }
 
     /**
